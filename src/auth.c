@@ -164,10 +164,16 @@ void insert_auth(char *message, char *authreq, char *username,
             username);
         exit_code(3, __PRETTY_FUNCTION__, "memory allocation failure");
       }
+			/* strip trailing '@' which is appended to username for SIP URI
+			   construction but must not appear in the Digest auth username */
+			size_t ulen = strlen(username);
+			if (ulen > 0 && username[ulen - 1] == '@') {
+				ulen--;
+			}
 			if (nameend>0)
-				snprintf(usern, strlen(username)+10, "%s%d", username, namebeg);
+				snprintf(usern, ulen+10, "%.*s%d", (int)ulen, username, namebeg);
 			else
-				snprintf(usern, strlen(username)+1, "%s", username);
+				snprintf(usern, ulen+1, "%.*s", (int)ulen, username);
 		}
 		/* extract the method from the original request */
 		end=strchr(message, ' ');

@@ -96,6 +96,20 @@ START_TEST (test_insert_auth_md5) {
       "insert_auth() 'authhash' resulted in '%s' instead of '%s'",
       &message4[0], &expected4[0]);
 
+  /* username with trailing '@' as produced by create_usern() in shoot.c;
+     the '@' must be stripped before use in the Digest auth header */
+  char message4b[BUFSIZE] = "REGISTER test@example.org SIP/2.0\r\nbarfoo\r\n";
+  char username_at[] = "testuser@";
+
+  const char expected4b[] = "REGISTER test@example.org SIP/2.0\r\nAuthorization: Digest username=\"testuser\", uri=\"test@example.org\", algorithm=MD5, realm=example.org, nonce=1234567890, response=\"6a1ad69841f79661cda113d0dff8ab3d\"\r\nbarfoo\r\n";
+
+  insert_auth(&message4b[0], &auth_response[0], &username_at[0], &password[0],
+      NULL, NULL, 0, 0);
+
+  ck_assert_msg(strcmp(&message4b[0], &expected4b[0]) == 0,
+      "insert_auth() 'username with trailing @' resulted in '%s' instead of '%s'",
+      &message4b[0], &expected4b[0]);
+
   char message5[BUFSIZE] = "ACK test@example.org SIP/2.0\r\nbarfoo\r\n";
   char auth_response2[BUFSIZE] = "401\r\nWWW-Authenticate: Digest algorithm=MD5, realm=example.org, nonce=1234567890, opaque=sjw8fn3wbj5sfs,\r\n";
 
